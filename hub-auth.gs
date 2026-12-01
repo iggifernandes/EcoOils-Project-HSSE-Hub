@@ -1,4 +1,4 @@
-// VERSION: 2.2.0
+// VERSION: 2.3.0
 /**
  * EcoOils HSSE Hub - Team PIN service (free, runs in your own Google account).
  * - No PIN is stored in this code. The PIN is set only through the "Forgot PIN / set PIN" email flow.
@@ -8,6 +8,7 @@
  * - Also stores which tools ICs can see (the 'Share with ICs' switches in the hub).
  * - v2.1.0: 'feedback' action. Star rating + comment + optional name saved to a Google Sheet 'EcoOils Hub Feedback' in your Drive; email to you on 1-2 stars.
  * - v2.2.0: trusted device. Login with remember:true returns a 90-day token (kept in Script Properties) so your own device opens as admin without asking again; 'check' and 'lock' actions.
+ * - v2.3.0: the PIN reset code is emailed to Script Property ADMIN_EMAIL when set (Project Settings > Script properties), otherwise to the account that owns the script. The address is never written in this code.
  * Deploy: Extensions > Apps Script > paste this > Deploy > New deployment > Web app
  *         Execute as: Me   |   Who has access: Anyone   > copy the Web app URL into AUTH_API in the hub.
  */
@@ -88,7 +89,7 @@ function handle_(r) {
     P.setProperty('codeHash', hash_(code, 'code'));
     P.setProperty('codeExp', String(Date.now() + 15 * 60 * 1000));
     C.put('codeSent', '1', 60);
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'EcoOils Hub PIN code',
+    MailApp.sendEmail(P.getProperty('ADMIN_EMAIL') || Session.getEffectiveUser().getEmail(), 'EcoOils Hub PIN code',
       'Your hub PIN reset code is ' + code + '. It expires in 15 minutes. If you did not ask for it, ignore this email.');
     return { ok: true };
   }
