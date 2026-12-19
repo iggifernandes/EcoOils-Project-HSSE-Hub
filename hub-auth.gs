@@ -1,4 +1,4 @@
-// VERSION: 2.3.0
+// VERSION: 2.3.1
 /**
  * EcoOils HSSE Hub - Team PIN service (free, runs in your own Google account).
  * - No PIN is stored in this code. The PIN is set only through the "Forgot PIN / set PIN" email flow.
@@ -78,7 +78,7 @@ function handle_(r) {
     }
     ss.getSheets()[0].appendRow(rowV);
     if (stars <= 2) {
-      try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'EcoOils Hub feedback: ' + stars + ' star(s) for ' + rowV[2],
+      try { sendNotice_(Session.getEffectiveUser().getEmail(), 'EcoOils Hub feedback: ' + stars + ' star(s) for ' + rowV[2],
         'Stars: ' + stars + '\nApp: ' + rowV[2] + '\nFrom: ' + rowV[4] + '\n\n' + rowV[3] + '\n\nAll feedback: ' + ss.getUrl()); } catch (e2) {}
     }
     return { ok: true };
@@ -104,3 +104,9 @@ function handle_(r) {
   }
   return { ok: false };
 }
+
+/* ===== EMAILS SWITCH =====
+   Notices, digests and reminders are OFF unless Script Property EMAILS_OFF = no (Project Settings > Script properties).
+   PIN / OTP / login codes are never switched off, so "Forgot PIN" keeps working. */
+function emailsOff_() { try { return String(PropertiesService.getScriptProperties().getProperty('EMAILS_OFF') || 'yes').toLowerCase() !== 'no'; } catch (e) { return true; } }
+function sendNotice_() { if (emailsOff_()) { try { Logger.log('Notice email suppressed (EMAILS_OFF)'); } catch (e) {} return; } return MailApp.sendEmail.apply(MailApp, arguments); }
